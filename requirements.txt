@@ -1,0 +1,15 @@
+langchain
+langchain-community
+langchain-core
+pymupdf
+sentence-transformers
+faiss-cpu
+torch
+transformers
+langchain-huggingface
+langchain-ollama
+urllib3==1.26.18
+Pillow
+Flask
+langchain-openai
+python-dotenv
