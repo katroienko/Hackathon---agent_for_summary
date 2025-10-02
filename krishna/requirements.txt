@@ -1,0 +1,16 @@
+gradio
+mem0ai
+python-dotenv
+groq
+PyPDF2
+fastapi
+uvicorn
+ray
+python-multipart
+pypdf
+llama_index
+openai
+langchain-community
+pypdf
+langchain_docling
+llama-index-llms-groq
