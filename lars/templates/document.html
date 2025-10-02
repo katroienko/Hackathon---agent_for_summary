@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ doc_name }} - DocuMind AI</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked@11.0.0/marked.min.js"></script>
+    <style>
+        body, html {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f7;
+            color: #1d1d1f;
+            height: 100%;
+            overflow: hidden; /* Prevent scrolling on the body */
+        }
+        .main-container {
+            display: flex;
+            height: 100vh;
+        }
+        .sidebar {
+            width: 350px;
+            flex-shrink: 0;
+            background-color: #ffffff;
+            padding: 20px;
+            height: 100vh;
+            overflow-y: auto;
+            border-right: 1px solid #e5e5e5;
+            box-sizing: border-box;
+        }
+        .home-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 16px;
+            background-color: #007aff;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+        .home-button:hover {
+            background-color: #005ecb;
+        }
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+        h1 {
+            font-size: 2em;
+            margin-top: 0;
+            margin-bottom: 30px;
+        }
+        h2 {
+            font-size: 1.5em;
+            font-weight: 600;
+            border-bottom: 1px solid #e5e5e5;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        .document-structure ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .document-structure li {
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        .document-structure a {
+            text-decoration: none;
+            color: #007aff;
+            transition: color 0.2s;
+        }
+        .document-structure a:hover {
+            color: #005ecb;
+        }
+        .image-indicator {
+            display: inline-block;
+            margin-left: 6px;
+            font-size: 0.85em;
+            color: #888;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        .image-indicator:hover {
+            background-color: #e5e5e5;
+        }
+        .query-box {
+            margin-bottom: 40px;
+        }
+        .query-box input[type="text"] {
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid #dcdcdc;
+            font-size: 1.1em;
+            box-sizing: border-box;
+        }
+        .results-section {
+            margin-top: 40px;
+        }
+        .answer {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            min-height: 50px;
+        }
+        .answer h1, .answer h2, .answer h3 {
+            margin-top: 1em;
+            margin-bottom: 0.5em;
+        }
+        .answer h1 { font-size: 1.8em; }
+        .answer h2 { font-size: 1.5em; }
+        .answer h3 { font-size: 1.2em; }
+        .answer ul, .answer ol {
+            margin: 1em 0;
+            padding-left: 2em;
+        }
+        .answer code {
+            background-color: #f5f5f7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.9em;
+        }
+        .answer pre {
+            background-color: #f5f5f7;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        .answer pre code {
+            background-color: transparent;
+            padding: 0;
+        }
+        .answer blockquote {
+            border-left: 4px solid #007aff;
+            padding-left: 1em;
+            margin: 1em 0;
+            color: #555;
+        }
+        .answer a {
+            color: #007aff;
+            text-decoration: none;
+        }
+        .answer a:hover {
+            text-decoration: underline;
+        }
+        .followup-questions {
+            background-color: #f5f5f7;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 30px;
+        }
+        .followup-questions h2 {
+            font-size: 1.2em;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        .followup-questions ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .followup-questions li {
+            padding: 10px;
+            margin-bottom: 8px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .followup-questions li:hover {
+            background-color: #e5e5e5;
+        }
+        .section-link {
+            cursor: pointer;
+        }
+        .section-link:hover {
+            background-color: #f0f8ff;
+        }
+        .content-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        .content-modal-content {
+            background-color: #ffffff;
+            margin: 50px auto;
+            padding: 30px;
+            max-width: 900px;
+            border-radius: 12px;
+            position: relative;
+        }
+        .content-modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2em;
+            font-weight: bold;
+            color: #888;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .content-modal-close:hover {
+            color: #000;
+        }
+        .section-content {
+            margin-top: 20px;
+            line-height: 1.8;
+        }
+        .section-content p {
+            margin: 0.8em 0;
+        }
+        .section-content h1,
+        .section-content h2,
+        .section-content h3 {
+            margin-top: 1em;
+            margin-bottom: 0.5em;
+        }
+        .section-content h1 { font-size: 1.8em; }
+        .section-content h2 { font-size: 1.5em; }
+        .section-content h3 { font-size: 1.2em; }
+        .section-content ul,
+        .section-content ol {
+            margin: 1em 0;
+            padding-left: 2em;
+        }
+        .section-content code {
+            background-color: #f5f5f7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.9em;
+        }
+        .section-content pre {
+            background-color: #f5f5f7;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        .section-content pre code {
+            background-color: transparent;
+            padding: 0;
+        }
+        .section-content blockquote {
+            border-left: 4px solid #007aff;
+            padding-left: 1em;
+            margin: 1em 0;
+            color: #555;
+        }
+        .section-content a {
+            color: #007aff;
+            text-decoration: none;
+        }
+        .section-content a:hover {
+            text-decoration: underline;
+        }
+        .section-meta {
+            color: #888;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+        }
+        .image-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        .image-modal-content {
+            background-color: #ffffff;
+            margin: 50px auto;
+            padding: 30px;
+            max-width: 900px;
+            border-radius: 12px;
+            position: relative;
+        }
+        .image-modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2em;
+            font-weight: bold;
+            color: #888;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .image-modal-close:hover {
+            color: #000;
+        }
+        .image-gallery {
+            margin-top: 20px;
+        }
+        .image-item {
+            margin-bottom: 30px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+        .image-item:last-child {
+            border-bottom: none;
+        }
+        .image-item img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .image-item .image-meta {
+            color: #888;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        .image-item .image-description {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .image-item .image-description h1,
+        .image-item .image-description h2,
+        .image-item .image-description h3 {
+            margin-top: 0.8em;
+            margin-bottom: 0.4em;
+        }
+        .image-item .image-description ul,
+        .image-item .image-description ol {
+            margin: 0.5em 0;
+            padding-left: 2em;
+        }
+        .image-item .image-description code {
+            background-color: #f5f5f7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.9em;
+        }
+        .image-item .image-description pre {
+            background-color: #f5f5f7;
+            padding: 12px;
+            border-radius: 6px;
+            overflow-x: auto;
+        }
+        .image-controls {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        .prompt-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #dcdcdc;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-family: inherit;
+        }
+        .describe-button {
+            padding: 10px 20px;
+            background-color: #007aff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+        .describe-button:hover {
+            background-color: #005ecb;
+        }
+        .describe-button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .sources ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .sources li {
+            background-color: #ffffff;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            border: 1px solid #e5e5e5;
+        }
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            background-color: #e5e5e5;
+            padding: 15px;
+            border-radius: 8px;
+        }
+    </style>
+    <script>
+        // Image modal functions
+        const graphData = {{ graph | tojson }};
+
+        function showSectionContent(nodeId) {
+            const node = graphData.find(n => n.id === nodeId);
+            if (!node) return;
+
+            const modal = document.getElementById('content-modal');
+            const contentArea = document.getElementById('section-content-area');
+            const titleArea = document.getElementById('section-title');
+            const metaArea = document.getElementById('section-meta');
+
+            titleArea.textContent = node.title;
+            metaArea.textContent = `Page ${node.page} | Level ${node.level}`;
+
+            // Check if content looks like markdown (has actual markdown syntax)
+            const content = node.content || 'No content available.';
+            // More specific markdown detection: headers, bold/italic with *, links with [text](url), code blocks
+            const hasMarkdown = /^#{1,6}\s|^\*\*|^\*(?!\d)|^\-\s\-\s\-|^```|\]\(http/m.test(content);
+
+            if (hasMarkdown) {
+                // Parse as markdown
+                contentArea.innerHTML = marked.parse(content);
+            } else {
+                // Plain text: preserve line breaks and basic formatting
+                const formattedContent = content
+                    .split('\n')
+                    .map(line => line.trim())
+                    .filter(line => line.length > 0)
+                    .map(line => `<p>${line}</p>`)
+                    .join('');
+                contentArea.innerHTML = formattedContent || '<p>No content available.</p>';
+            }
+
+            modal.style.display = 'block';
+        }
+
+        function showImagesModal(nodeId, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
+            const node = graphData.find(n => n.id === nodeId);
+            if (!node || !node.children) return;
+
+            const images = node.children.filter(child => child.type === 'image');
+            if (images.length === 0) return;
+
+            const modal = document.getElementById('image-modal');
+            const gallery = document.getElementById('image-gallery');
+
+            gallery.innerHTML = images.map((img, idx) => `
+                <div class="image-item">
+                    <div class="image-meta">Page ${img.page}</div>
+                    <img src="/${img.path}" alt="Image from page ${img.page}">
+                    <div class="image-description" id="desc-${idx}">${marked.parse(img.description || 'No description available.')}</div>
+                    <div class="image-controls">
+                        <input type="text" class="prompt-input" id="prompt-${idx}" placeholder="Optional: Custom description prompt...">
+                        <button class="describe-button" onclick="redescribeImage('${img.path}', this, ${idx})">Re-describe</button>
+                    </div>
+                </div>
+            `).join('');
+
+            modal.style.display = 'block';
+        }
+
+        function closeContentModal() {
+            document.getElementById('content-modal').style.display = 'none';
+        }
+
+        function closeImageModal() {
+            document.getElementById('image-modal').style.display = 'none';
+        }
+
+        async function redescribeImage(imagePath, button, imageIndex) {
+            const descriptionDiv = document.getElementById(`desc-${imageIndex}`);
+            const promptInput = document.getElementById(`prompt-${imageIndex}`);
+            const customPrompt = promptInput.value.trim();
+
+            button.disabled = true;
+            button.textContent = 'Describing...';
+
+            try {
+                const requestBody = { image_path: imagePath };
+                if (customPrompt) {
+                    requestBody.custom_prompt = customPrompt;
+                }
+
+                const response = await fetch('/describe-image', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    descriptionDiv.innerHTML = marked.parse(data.description);
+                    button.textContent = 'Re-describe';
+                    promptInput.value = '';
+
+                    // Reload page to update graph data
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1000);
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to describe image'));
+                    button.textContent = 'Re-describe';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to describe image: ' + error.message);
+                button.textContent = 'Re-describe';
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const imageModal = document.getElementById('image-modal');
+            const contentModal = document.getElementById('content-modal');
+            if (event.target === imageModal) {
+                closeImageModal();
+            }
+            if (event.target === contentModal) {
+                closeContentModal();
+            }
+        }
+
+        function handleQuerySubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const docName = form.dataset.docName;
+            const query = form.elements.query.value;
+
+            const answerDiv = document.getElementById('answer');
+            const sourcesUl = document.getElementById('sources-list');
+            const resultsSection = document.getElementById('results-section');
+            const followupDiv = document.getElementById('followup-questions');
+
+            answerDiv.innerHTML = '<span style="color: #888;">Generating answer...</span>';
+            sourcesUl.innerHTML = '';
+            followupDiv.style.display = 'none';
+            followupDiv.innerHTML = '';
+            resultsSection.style.display = 'block';
+
+            // Use GET for EventSource, passing query as a URL parameter
+            const eventSource = new EventSource(`/query/${docName}?query=${encodeURIComponent(query)}`);
+            
+            let parsingSources = false;
+            let parsingAnswer = false;
+            let parsingFollowup = false;
+            let fullAnswer = '';
+            let followupText = '';
+
+            eventSource.onmessage = function(e) {
+                const content = JSON.parse(e.data);
+
+                if (content.type === 'done') {
+                    // Stream completed successfully
+                    eventSource.close();
+                    return;
+                } else if (content.type === 'stdout') {
+                    const line = content.data;
+                    if (line.includes('--- Sources ---')) {
+                        parsingSources = true;
+                        parsingAnswer = false;
+                        return;
+                    }
+                    if (line.includes('--- Answer ---')) {
+                        parsingSources = false;
+                        parsingAnswer = true;
+                        parsingFollowup = false;
+                        answerDiv.innerHTML = ''; // Clear "Generating..." message
+                        return;
+                    }
+                    if (line.includes('--- Follow-up Questions ---')) {
+                        parsingSources = false;
+                        parsingAnswer = false;
+                        parsingFollowup = true;
+                        followupDiv.style.display = 'block';
+                        return;
+                    }
+
+                    if (parsingSources && line.startsWith('- ')) {
+                        const li = document.createElement('li');
+                        li.textContent = line.substring(2).trim();
+                        sourcesUl.appendChild(li);
+                    } else if (parsingAnswer) {
+                        fullAnswer += line;
+                        // Render markdown to HTML
+                        answerDiv.innerHTML = marked.parse(fullAnswer);
+                    }
+                } else if (content.type === 'followup') {
+                    followupText += content.data;
+                    // Parse the follow-up questions
+                    const questions = followupText.split('\n').filter(line => /^\d+\./.test(line.trim()));
+                    if (questions.length > 0) {
+                        followupDiv.innerHTML = '<h2>Follow-up Questions</h2><ul>' +
+                            questions.map(q => {
+                                const text = q.replace(/^\d+\.\s*/, '').trim();
+                                return `<li onclick="document.querySelector('input[name=query]').value='${text.replace(/'/g, "\\'")}'; window.scrollTo(0, 0);">${text}</li>`;
+                            }).join('') +
+                            '</ul>';
+                    }
+                } else if (content.type === 'stderr') {
+                    answerDiv.innerHTML = `<p style="color: red; font-weight: bold;">An error occurred:</p><pre><code>${content.data}</code></pre>`;
+                    eventSource.close();
+                }
+            };
+
+            eventSource.onerror = function(e) {
+                // Only show error if not already closed gracefully
+                if (eventSource.readyState !== EventSource.CLOSED) {
+                    answerDiv.innerHTML = `<p style="color: red; font-weight: bold;">Connection to server lost.</p>`;
+                }
+                eventSource.close();
+            };
+        }
+    </script>
+</head>
+<body>
+    <div class="main-container">
+        <div class="sidebar">
+            <a href="/" class="home-button">← Home</a>
+            <h2>Document Structure</h2>
+            <div class="document-structure">
+                <ul>
+                    {% for node in graph %}
+                        {% set image_count = node.children | selectattr('type', 'equalto', 'image') | list | length if node.children else 0 %}
+                        <li style="padding-left: {{ (node.level - 1) * 20 }}px;">
+                            <a href="#" class="section-link" onclick="event.preventDefault(); showSectionContent('{{ node.id }}');">{{ node.title }}</a>
+                            {% if image_count > 0 %}
+                                <span class="image-indicator" onclick="showImagesModal('{{ node.id }}', event);">📷 {{ image_count }}</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        <div class="main-content">
+            <h1>{{ doc_name }}</h1>
+            <div class="query-box">
+                <form onsubmit="handleQuerySubmit(event)" data-doc-name="{{ doc_name }}">
+                    <input type="text" name="query" placeholder="Ask a question about the document..." value="{{ query or '' }}">
+                </form>
+            </div>
+
+            <div class="results-section" id="results-section" style="display: none;">
+                <h2>Sources</h2>
+                <div class="sources">
+                    <ul id="sources-list"></ul>
+                </div>
+                <h2 style="margin-top: 30px;">Answer</h2>
+                <div class="answer" id="answer"></div>
+
+                <div class="followup-questions" id="followup-questions" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Modal -->
+    <div id="content-modal" class="content-modal">
+        <div class="content-modal-content">
+            <span class="content-modal-close" onclick="closeContentModal()">&times;</span>
+            <h2 id="section-title"></h2>
+            <div class="section-meta" id="section-meta"></div>
+            <div class="section-content" id="section-content-area"></div>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div id="image-modal" class="image-modal">
+        <div class="image-modal-content">
+            <span class="image-modal-close" onclick="closeImageModal()">&times;</span>
+            <h2>Images</h2>
+            <div id="image-gallery" class="image-gallery"></div>
+        </div>
+    </div>
+</body>
+</html>
